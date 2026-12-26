@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EncodeLab - Encoder & Decoder</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0b1020;color:#e8ecf5;min-height:100vh}
+header{padding:22px 7%;border-bottom:1px solid #252e45;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#7c9cff}.logo span{color:white}
+nav{display:flex;gap:20px;color:#aab4cb;font-size:14px}
+main{max-width:1000px;margin:55px auto;padding:0 20px}
+.hero{text-align:center;margin-bottom:35px}.hero h1{font-size:34px;margin-bottom:12px}.hero h1 span{color:#7c9cff}
+.hero p{color:#929db5;line-height:1.6}
+.panel{background:#141c30;border:1px solid #27334e;border-radius:15px;padding:25px}
+.tabs{display:flex;gap:10px;margin-bottom:25px}
+.tab{flex:1;padding:12px;border:1px solid #35415d;background:#1b2740;color:#aebbd5;border-radius:8px;cursor:pointer;font-weight:bold}
+.tab.active{background:#5479e8;color:white;border-color:#5479e8}
+label{display:block;margin-bottom:10px;font-size:14px;color:#bdc9df;font-weight:bold}
+select,textarea{width:100%;background:#0d1527;border:1px solid #35415d;color:white;border-radius:9px;padding:13px;font-size:14px;outline:none}
+select:focus,textarea:focus{border-color:#7594ff}
+textarea{resize:vertical;min-height:160px;font-family:monospace;line-height:1.6}
+.field{margin-bottom:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+button{border:none;cursor:pointer;border-radius:8px;padding:12px 20px;font-weight:bold;transition:.2s}
+button:hover{opacity:.85;transform:translateY(-1px)}
+.primary{background:#5479e8;color:white;flex:1}.secondary{background:#26344f;color:#d8e1f5}.danger{background:#392637;color:#ffb9c4}
+.output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.output-header small{color:#8795b1}
+#status{margin-top:15px;font-size:13px;color:#85dba9;min-height:18px}
+.info{margin-top:25px;padding:17px;background:#101a2d;border-radius:9px;color:#94a4c1;font-size:13px;line-height:1.7}
+footer{text-align:center;padding:30px;color:#64718b;font-size:13px}
+@media(max-width:600px){header{padding:18px}nav{display:none}main{margin:35px auto}.hero h1{font-size:27px}.panel{padding:17px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="logo">Encode<span>Lab.</span></div><nav><span>Home</span><span>Encoder</span><span>About</span></nav></header>
+<main>
+<section class="hero"><h1>Text <span>Encoder</span> & Decoder</h1><p>Encode dan decode teks menggunakan berbagai algoritma encoding dalam satu tempat.</p></section>
+<section class="panel">
+<div class="tabs">
+<button class="tab active" id="encodeTab" onclick="setMode('encode')">Encode</button>
+<button class="tab" id="decodeTab" onclick="setMode('decode')">Decode</button>
+</div>
+<div class="field"><label>Pilih metode encoding</label><select id="method">
+<option value="base64">Base64</option><option value="base91">Base91</option><option value="base81">Base81 (Custom ASCII)</option><option value="hex">Hexadecimal</option><option value="binary">UTF-8 Binary</option><option value="url">URL Encoding</option><option value="ascii">ASCII Decimal</option><option value="rot13">ROT13</option>
+</select></div>
+<div class="field"><label id="inputLabel">Masukkan teks</label><textarea id="input" placeholder="Tulis teks yang ingin di-encode..."></textarea></div>
+<div class="actions">
+<button class="primary" onclick="process()" id="processBtn">Encode Text →</button>
+<button class="secondary" onclick="swapText()">⇅ Tukar</button>
+<button class="danger" onclick="clearAll()">Clear</button>
+</div>
+<div class="field"><div class="output-header"><label>Hasil output</label><small id="charCount">0 karakter</small></div><textarea id="output" readonly placeholder="Hasil akan muncul di sini..."></textarea></div>
+<div class="actions"><button class="secondary" onclick="copyOutput()">Copy hasil</button></div>
+<div id="status"></div>
+<div class="info"><strong>Informasi</strong><br>Encode digunakan untuk mengubah teks menjadi format tertentu. Decode digunakan untuk mengembalikan format tersebut menjadi teks asli.<br><br>Semua proses dilakukan langsung di perangkat. Tidak membutuhkan server maupun database.</div>
+</section>
+</main>
+<footer>EncodeLab © 2026 — Simple Encoding Toolkit</footer>
+<script>
+let mode="encode";
+function setMode(value){mode=value;document.getElementById("encodeTab").classList.toggle("active",mode==="encode");document.getElementById("decodeTab").classList.toggle("active",mode==="decode");document.getElementById("processBtn").textContent=mode==="encode"?"Encode Text →":"← Decode Text";document.getElementById("inputLabel").textContent=mode==="encode"?"Masukkan teks":"Masukkan encoded text";document.getElementById("input").placeholder=mode==="encode"?"Tulis teks yang ingin di-encode...":"Masukkan kode yang ingin di-decode..."}
+const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
+function toBytes(text){return encoder.encode(text)}
+function fromBytes(bytes){return decoder.decode(bytes)}
+function bytesToHex(bytes){return Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join(" ")}
+function hexToBytes(text){const clean=text.replace(/\s+/g,"");if(clean.length%2!==0||!/^[0-9a-f]*$/i.test(clean))throw Error("Format hexadecimal tidak valid.");return Uint8Array.from(clean.match(/.{2}/g)?.map(x=>parseInt(x,16))||[])}
+function base64Encode(text){let binary="";toBytes(text).forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
+function base64Decode(text){const binary=atob(text.trim());return fromBytes(Uint8Array.from(binary,c=>c.charCodeAt(0)))}
+const BASE91="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,./:;<=>?@[]^_`{|}~\"";
+function base91Encode(input){const bytes=toBytes(input);let b=0,n=0,out="";for(const value of bytes){b|=value<<n;n+=8;if(n>13){let v=b&8191;if(v>88){b>>=13;n-=13}else{v=b&16383;b>>=14;n-=14}out+=BASE91[v%91];out+=BASE91[Math.floor(v/91)]}}if(n){out+=BASE91[b%91];if(n>7||b>90)out+=BASE91[Math.floor(b/91)]}return out}
+function base91Decode(input){let b=0,n=0,v=-1;const out=[];for(const c of input){const d=BASE91.indexOf(c);if(d<0)throw Error("Karakter Base91 tidak valid.");if(v<0)v=d;else{v+=d*91;b|=v<<n;n+=(v&8191)>88?13:14;while(n>=8){out.push(b&255);b>>=8;n-=8}v=-1}}if(v>=0)out.push((b|(v<<n))&255);return fromBytes(new Uint8Array(out))}
+const BASE81_ALPHABET=Array.from({length:94},(_,i)=>String.fromCharCode(i+33)).filter(c=>!["'","\"","\\","~"].includes(c)).slice(0,81).join("");
+function base81Encode(text){const bytes=toBytes(text);let num=0n;for(const b of bytes)num=(num<<8n)|BigInt(b);let result="";while(num>0n){result=BASE81_ALPHABET[Number(num%81n)]+result;num/=81n}if(!result)result=BASE81_ALPHABET[0];return bytes.length+":"+result}
+function base81Decode(text){const parts=text.split(":");if(parts.length!==2||!/^\d+$/.test(parts[0]))throw Error("Format Base81 tidak valid.");const length=Number(parts[0]);if(!Number.isSafeInteger(length)||length>1000000)throw Error("Panjang data tidak valid.");let num=0n;for(const c of parts[1]){const d=BASE81_ALPHABET.indexOf(c);if(d<0)throw Error("Karakter Base81 tidak valid.");num=num*81n+BigInt(d)}const bytes=new Uint8Array(length);for(let i=length-1;i>=0;i--){bytes[i]=Number(num&255n);num>>=8n}if(num!==0n)throw Error("Data Base81 tidak valid.");return fromBytes(bytes)}
+function binaryEncode(text){return Array.from(toBytes(text)).map(b=>b.toString(2).padStart(8,"0")).join(" ")}
+function binaryDecode(text){const values=text.trim().split(/\s+/);if(text.trim()==="")return "";if(!values.every(v=>/^[01]{8}$/.test(v)))throw Error("Binary harus terdiri dari 8 bit per byte.");return fromBytes(Uint8Array.from(values,v=>parseInt(v,2)))}
+function asciiEncode(text){return Array.from(toBytes(text)).join(" ")}
+function asciiDecode(text){const values=text.trim().split(/\s+/);if(text.trim()==="")return "";if(!values.every(v=>/^\d{1,3}$/.test(v)&&Number(v)<=255))throw Error("Format ASCII Decimal tidak valid.");return fromBytes(Uint8Array.from(values,Number))}
+function rot13(text){return text.replace(/[a-zA-Z]/g,c=>{const base=c<="Z"?65:97;return String.fromCharCode((c.charCodeAt(0)-base+13)%26+base)})}
+function urlEncode(text){return encodeURIComponent(text)}function urlDecode(text){return decodeURIComponent(text)}
+function process(){const input=document.getElementById("input").value,method=document.getElementById("method").value,output=document.getElementById("output"),status=document.getElementById("status");try{let result;if(mode==="encode"){switch(method){case"base64":result=base64Encode(input);break;case"base91":result=base91Encode(input);break;case"base81":result=base81Encode(input);break;case"hex":result=bytesToHex(toBytes(input));break;case"binary":result=binaryEncode(input);break;case"url":result=urlEncode(input);break;case"ascii":result=asciiEncode(input);break;case"rot13":result=rot13(input);break}}else{switch(method){case"base64":result=base64Decode(input);break;case"base91":result=base91Decode(input);break;case"base81":result=base81Decode(input);break;case"hex":result=fromBytes(hexToBytes(input));break;case"binary":result=binaryDecode(input);break;case"url":result=urlDecode(input);break;case"ascii":result=asciiDecode(input);break;case"rot13":result=rot13(input);break}}output.value=result;document.getElementById("charCount").textContent=result.length+" karakter";status.textContent="✓ Berhasil diproses!"}catch(error){output.value="";document.getElementById("charCount").textContent="0 karakter";status.textContent="✕ Error: "+error.message}}
+function copyOutput(){const output=document.getElementById("output");if(!output.value){document.getElementById("status").textContent="Tidak ada hasil untuk disalin.";return}const fallback=()=>{output.focus();output.select();try{document.execCommand("copy");document.getElementById("status").textContent="✓ Berhasil disalin!"}catch(e){document.getElementById("status").textContent="Gagal menyalin. Silakan salin manual."}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(output.value).then(()=>document.getElementById("status").textContent="✓ Berhasil disalin!").catch(fallback)}else fallback()}
+function swapText(){const input=document.getElementById("input"),output=document.getElementById("output");if(!output.value)return;input.value=output.value;output.value="";document.getElementById("charCount").textContent="0 karakter";setMode(mode==="encode"?"decode":"encode");document.getElementById("status").textContent="Teks berhasil ditukar."}
+function clearAll(){document.getElementById("input").value="";document.getElementById("output").value="";document.getElementById("charCount").textContent="0 karakter";document.getElementById("status").textContent="Kolom berhasil dibersihkan."}
+</script>
+</body>
+</html>
